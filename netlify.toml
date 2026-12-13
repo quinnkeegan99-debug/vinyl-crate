@@ -2,5 +2,8 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+[[plugins]]
+  package = "@netlify/plugin-functions-install-core"
+
 [build.environment]
   NODE_VERSION = "20"
