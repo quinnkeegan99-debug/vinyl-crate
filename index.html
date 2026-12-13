@@ -1,0 +1,2013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Vinyl Crate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#1C1B1A;
+    --surface:#242220;
+    --surface-2:#2C2A26;
+    --paper:#EDE6D6;
+    --accent:#C4432B;
+    --accent-dim:#8E3220;
+    --accent-2:#5B8770;
+    --text:#EDE6D6;
+    --text-muted:#9C958A;
+    --border:#3A3733;
+    --font-display:'Archivo Black', sans-serif;
+    --font-body:'Work Sans', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #app{
+    max-width:720px;
+    margin:0 auto;
+    padding:0 16px 48px;
+  }
+  .topbar{
+    position:relative;
+    background:var(--bg);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:20px 0 14px;
+    border-bottom:1px solid var(--border);
+  }
+  .brand{
+    font-family:var(--font-display);
+    font-size:16px;
+    letter-spacing:0.2px;
+    color:var(--paper);
+    white-space:nowrap;
+  }
+  .brand .dot{color:var(--accent);}
+  .tabs{
+    display:flex;
+    gap:4px;
+    background:var(--surface);
+    border-radius:999px;
+    padding:3px;
+  }
+  .tab{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:12px;
+    padding:7px 12px;
+    border:none;
+    border-radius:999px;
+    background:transparent;
+    color:var(--text-muted);
+    cursor:pointer;
+  }
+  .tab.active{
+    background:var(--accent);
+    color:var(--paper);
+  }
+  .icon-btn{
+    background:transparent;
+    border:1px solid var(--border);
+    color:var(--text-muted);
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    font-size:16px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .icon-btn:hover{border-color:var(--text-muted);color:var(--text);}
+  .search-row{
+    position:relative;
+    margin-top:12px;
+  }
+  .search-row input[type=text]{
+    margin-bottom:0;
+    padding-right:36px;
+    background:var(--surface);
+  }
+  .search-clear{
+    position:absolute;
+    right:8px;
+    top:50%;
+    transform:translateY(-50%);
+    width:24px;
+    height:24px;
+    border-radius:50%;
+    border:none;
+    background:transparent;
+    color:var(--text-muted);
+    font-size:16px;
+    cursor:pointer;
+  }
+  .search-clear:hover{color:var(--text);}
+  .color-swatch{
+    width:40px;
+    height:40px;
+    padding:0;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:none;
+    cursor:pointer;
+  }
+  .color-swatch::-webkit-color-swatch-wrapper{padding:2px;}
+  .color-swatch::-webkit-color-swatch{border:none;border-radius:6px;}
+  .toolbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:18px 0 6px;
+    gap:8px;
+  }
+  .view-toggle{
+    display:flex;
+    gap:4px;
+    background:var(--surface);
+    border-radius:999px;
+    padding:3px;
+  }
+  .view-btn{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:12px;
+    padding:6px 12px;
+    border:none;
+    border-radius:999px;
+    background:transparent;
+    color:var(--text-muted);
+    cursor:pointer;
+  }
+  .view-btn.active{
+    background:var(--surface-2);
+    color:var(--paper);
+    box-shadow:inset 0 0 0 1px var(--border);
+  }
+  .crate-stage{
+    position:relative;
+    height:min(60vh, 460px);
+    margin-top:16px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    touch-action:none;
+    -webkit-user-select:none;
+    user-select:none;
+    perspective:1100px;
+  }
+  .crate-card{
+    position:absolute;
+    width:min(80vw, 320px);
+    display:flex;
+    flex-direction:column-reverse;
+    align-items:center;
+    text-align:center;
+    gap:18px;
+    will-change:transform;
+    transform-origin:50% 100%;
+    top:6%;
+    transform-style:preserve-3d;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+  }
+  .crate-card .sleeve{
+    width:100%;
+    transform:none;
+    box-shadow:none;
+    transform-style:preserve-3d;
+  }
+  .crate-card .cover{
+    position:absolute;
+    inset:0;
+    transform:translateZ(7px);
+    backface-visibility:hidden;
+    box-shadow:0 6px 18px rgba(0,0,0,0.4);
+  }
+  .crate-card .edge-face{
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:100%;
+    height:14px;
+    background:linear-gradient(to bottom, var(--surface-2) 0%, var(--border) 60%, #161514 100%);
+    transform-origin:top center;
+    transform:rotateX(-90deg) translateZ(7px);
+    backface-visibility:hidden;
+    border-radius:0 0 2px 2px;
+  }
+  .crate-card .meta{
+    padding-top:0;
+  }
+  .crate-card .meta .artist{
+    font-size:17px;
+  }
+  .crate-card .meta .title{
+    font-size:15px;
+  }
+  .crate-card.behind{
+    z-index:1;
+    transform:rotateX(8deg) translateY(-16px) scale(0.93);
+    opacity:0.5;
+  }
+  .crate-card.behind .meta{
+    visibility:hidden;
+  }
+  .crate-card.front{
+    z-index:2;
+  }
+  .crate-card.dragging{
+    transition:none;
+  }
+  .crate-card.settle{
+    transition:transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+  .crate-card.toss{
+    transition:transform .32s cubic-bezier(.4,0,.6,1);
+  }
+  .crate-hint{
+    text-align:center;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-muted);
+    margin-top:4px;
+    letter-spacing:0.3px;
+  }
+  .crate-progress{
+    text-align:center;
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--text-muted);
+    margin-top:2px;
+  }
+  .count{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-muted);
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+  }
+  .add-btn{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:14px;
+    background:var(--accent);
+    color:var(--paper);
+    border:none;
+    padding:10px 18px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .add-btn:hover{background:var(--accent-dim);}
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:22px 16px;
+    padding-top:20px;
+  }
+  @media(min-width:520px){
+    .grid{grid-template-columns:repeat(3, 1fr);}
+  }
+  .card{
+    position:relative;
+    cursor:pointer;
+  }
+  .sleeve{
+    position:relative;
+    aspect-ratio:1/1;
+    transform:rotate(var(--tilt, -2deg));
+    transition:transform .18s ease;
+  }
+  .card:hover .sleeve, .card:active .sleeve{
+    transform:rotate(0deg) translateY(-3px);
+  }
+
+  .cover{
+    position:relative;
+    z-index:1;
+    width:100%;
+    transition:opacity .15s ease;
+    height:100%;
+    object-fit:cover;
+    border-radius:2px;
+    box-shadow:
+      0 -2px 0 var(--surface-2),
+      0 -4px 0 var(--border),
+      0 3px 12px rgba(0,0,0,0.4);
+    background:var(--surface-2);
+    display:block;
+  }
+  .cover.placeholder{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--text-muted);
+    font-family:var(--font-mono);
+    font-size:11px;
+    text-align:center;
+    padding:8px;
+  }
+  .remove-btn{
+    position:absolute;
+    top:-8px;
+    left:-8px;
+    z-index:2;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--text-muted);
+    font-size:15px;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0.85;
+  }
+  .card:hover .remove-btn{opacity:1;}
+  .edit-btn{
+    position:absolute;
+    top:-8px;
+    right:-8px;
+    z-index:2;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    background:var(--surface);
+    border:1px solid var(--border);
+    color:var(--text-muted);
+    font-size:13px;
+    line-height:1;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0.85;
+  }
+  .card:hover .edit-btn{opacity:1;}
+  .meta{
+    padding-top:10px;
+  }
+  .meta .artist{
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:0.3px;
+    color:var(--paper);
+    line-height:1.3;
+  }
+  .meta .title{
+    font-family:var(--font-body);
+    font-style:italic;
+    font-size:13px;
+    color:var(--text-muted);
+    line-height:1.3;
+  }
+  .price-tag{
+    display:inline-block;
+    margin-top:6px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--accent-2);
+    border:1px solid var(--accent-2);
+    padding:1px 7px;
+    border-radius:3px;
+  }
+  .price-tag.empty{
+    color:var(--text-muted);
+    border-color:var(--border);
+  }
+  .buy-link{
+    display:inline-block;
+    margin-left:8px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--accent);
+    text-decoration:none;
+    border-bottom:1px solid var(--accent);
+  }
+  .buy-link:hover{opacity:0.8;}
+  .empty-state{
+    text-align:center;
+    padding:60px 20px;
+    color:var(--text-muted);
+  }
+  .empty-state .headline{
+    font-family:var(--font-display);
+    font-size:18px;
+    color:var(--paper);
+    margin-bottom:8px;
+  }
+  .empty-state p{font-size:14px;line-height:1.5;max-width:320px;margin:0 auto;}
+  .modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.6);
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+    z-index:100;
+  }
+  @media(min-width:520px){
+    .modal-backdrop{align-items:center;}
+  }
+  .modal{
+    background:var(--surface);
+    width:100%;
+    max-width:480px;
+    max-height:85vh;
+    overflow-y:auto;
+    border-radius:16px 16px 0 0;
+    padding:20px;
+    border:1px solid var(--border);
+  }
+  @media(min-width:520px){
+    .modal{border-radius:16px;}
+  }
+  .modal-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .modal-head h2{
+    font-family:var(--font-display);
+    font-size:16px;
+    color:var(--paper);
+    margin:0;
+    font-weight:normal;
+  }
+  .close-btn{
+    background:transparent;
+    border:none;
+    color:var(--text-muted);
+    font-size:22px;
+    cursor:pointer;
+    line-height:1;
+  }
+  .mode-switch{
+    display:flex;
+    gap:4px;
+    background:var(--surface-2);
+    border-radius:8px;
+    padding:3px;
+    margin-bottom:16px;
+  }
+  .mode-btn{
+    flex:1;
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:13px;
+    padding:8px;
+    border:none;
+    border-radius:6px;
+    background:transparent;
+    color:var(--text-muted);
+    cursor:pointer;
+  }
+  .mode-btn.active{
+    background:var(--accent);
+    color:var(--paper);
+  }
+  .field-label{
+    display:block;
+    font-family:var(--font-mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.5px;
+    color:var(--text-muted);
+    margin-bottom:6px;
+  }
+  input[type=text]{
+    width:100%;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    color:var(--text);
+    font-family:var(--font-body);
+    font-size:15px;
+    padding:11px 12px;
+    border-radius:8px;
+    margin-bottom:10px;
+  }
+  input[type=text]:focus{outline:none;border-color:var(--accent);}
+  .primary-btn{
+    width:100%;
+    background:var(--accent);
+    color:var(--paper);
+    font-family:var(--font-body);
+    font-weight:600;
+    font-size:14px;
+    border:none;
+    padding:12px;
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .primary-btn:hover{background:var(--accent-dim);}
+  .primary-btn:disabled{opacity:0.5;cursor:default;}
+  .hint{
+    font-size:12px;
+    color:var(--text-muted);
+    line-height:1.5;
+    margin:8px 0 0;
+  }
+  .status-msg{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--text-muted);
+    text-align:center;
+    padding:14px 0;
+  }
+  .status-msg.error{color:var(--accent);}
+  .results{
+    margin-top:14px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .result-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:8px;
+    cursor:pointer;
+  }
+  .result-row:hover{border-color:var(--accent);}
+  .result-row img{
+    width:44px;
+    height:44px;
+    object-fit:cover;
+    border-radius:4px;
+    background:var(--surface);
+    flex-shrink:0;
+  }
+  .result-thumb-placeholder{
+    width:44px;
+    height:44px;
+    border-radius:4px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    flex-shrink:0;
+  }
+  .result-row .rmeta{min-width:0;}
+  .result-row .rartist{
+    font-size:13px;
+    font-weight:600;
+    color:var(--paper);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .result-row .rtitle{
+    font-size:12px;
+    color:var(--text-muted);
+    font-style:italic;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .price-edit{
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+  }
+  .price-edit input{margin-bottom:0;}
+  [hidden]{display:none !important;}
+</style>
+</head>
+<body>
+
+<div id="sharedViewWrap" hidden>
+  <div id="sharedApp">
+    <div class="topbar">
+      <div class="brand">VINYL CRATE<span class="dot">.</span></div>
+    </div>
+    <div id="sharedHeadline" style="padding:18px 0 6px; color:var(--text-muted); font-family:var(--font-mono); font-size:12px; text-transform:uppercase; letter-spacing:0.5px;"></div>
+    <div class="grid" id="sharedGrid" style="padding-top:20px;"></div>
+    <div class="empty-state" id="sharedEmpty" hidden></div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <div class="brand">VINYL CRATE<span class="dot">.</span></div>
+    <div class="tabs">
+      <button class="tab active" data-tab="catalog">Catalog</button>
+      <button class="tab" data-tab="wishlist">Wishlist</button>
+    </div>
+    <button class="icon-btn" id="settingsBtn" title="Settings">&#9881;</button>
+  </div>
+
+  <div class="toolbar">
+    <span class="count" id="count">0 records</span>
+    <div class="view-toggle">
+      <button class="view-btn active" data-view="grid">Grid</button>
+      <button class="view-btn" data-view="crate">Flip</button>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="add-btn" id="shareBtn" style="background:transparent; border:1px solid var(--border); color:var(--text-muted);" hidden>Share</button>
+      <button class="add-btn" id="addBtn">+ Add record</button>
+    </div>
+  </div>
+
+  <div class="search-row">
+    <input type="text" id="filterInput" placeholder="Search artist or title">
+    <button class="search-clear" id="clearFilter" hidden>&times;</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty-state" id="emptyState" hidden></div>
+
+  <div id="crateViewWrap" hidden>
+    <div class="crate-stage" id="crateStage"></div>
+    <div class="crate-hint">Drag or scroll down to flip the record forward</div>
+    <div class="crate-progress" id="crateProgress"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="addBackdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add to catalog</h2>
+      <button class="close-btn" id="closeAdd">&times;</button>
+    </div>
+    <div class="mode-switch">
+      <button class="mode-btn active" data-mode="barcode">Barcode</button>
+      <button class="mode-btn" data-mode="search">Search</button>
+      <button class="mode-btn" data-mode="manual">Manual</button>
+    </div>
+    <div id="barcodeMode">
+      <label class="field-label">Barcode / UPC</label>
+      <input type="text" id="barcodeInput" placeholder="e.g. 093624945420" inputmode="numeric">
+      <button class="primary-btn" id="barcodeSubmit">Look up</button>
+      <p class="hint">Barcode lookup needs the app hosted outside claude.ai to work, since claude.ai blocks outside network calls. Use Manual for now to test everything else.</p>
+    </div>
+    <div id="searchMode" hidden>
+      <label class="field-label">Artist and album</label>
+      <input type="text" id="searchInput" placeholder="e.g. Kind of Blue Miles Davis">
+      <button class="primary-btn" id="searchSubmit">Search</button>
+      <p class="hint">Search needs the app hosted outside claude.ai to work, since claude.ai blocks outside network calls. Use Manual for now to test everything else.</p>
+    </div>
+    <div id="manualMode" hidden>
+      <label class="field-label">Artist</label>
+      <input type="text" id="manualArtist" placeholder="e.g. Miles Davis">
+      <label class="field-label">Album title</label>
+      <input type="text" id="manualTitle" placeholder="e.g. Kind of Blue">
+      <label class="field-label">Cover image URL (optional)</label>
+      <input type="text" id="manualCover" placeholder="Paste an image link">
+      <label class="field-label" id="manualPriceLabel" hidden>Price (CAD, optional)</label>
+      <input type="text" id="manualPrice" placeholder="e.g. 24.99 CAD" hidden>
+      <button class="primary-btn" id="manualSubmit">Add record</button>
+    </div>
+    <div id="modalStatus"></div>
+    <div class="results" id="modalResults"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsBackdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Settings</h2>
+      <button class="close-btn" id="closeSettings">&times;</button>
+    </div>
+    <label class="field-label">Discogs personal token (required)</label>
+    <input type="text" id="tokenInput" placeholder="Paste token here">
+    <p class="hint">Discogs now requires a free personal token for every lookup (barcode and search). Get yours at discogs.com, under Settings &rarr; Developers &rarr; "Generate new token". Your token stays on this device.</p>
+    <button class="primary-btn" id="saveTokenBtn">Save</button>
+
+    <div style="border-top:1px solid var(--border); margin-top:20px; padding-top:16px;">
+      <label class="field-label">Testing</label>
+      <p class="hint" style="margin-top:0;">Barcode and search lookups need the app hosted outside claude.ai to work. Load a few sample records instead to test the layout, flip view, and editing right here.</p>
+      <button class="primary-btn" id="loadSamplesBtn" style="background:var(--accent-2);">Load sample records</button>
+      <button class="primary-btn" id="clearAllBtn" style="background:transparent; border:1px solid var(--border); color:var(--text-muted); margin-top:8px;">Clear all data</button>
+    </div>
+
+    <div style="border-top:1px solid var(--border); margin-top:20px; padding-top:16px;">
+      <label class="field-label">Appearance</label>
+      <div style="display:flex; gap:16px; margin-top:10px; flex-wrap:wrap;">
+        <div>
+          <label class="field-label" style="margin-bottom:6px;">Accent</label>
+          <input type="color" id="themeAccent" class="color-swatch" value="#C4432B">
+        </div>
+        <div>
+          <label class="field-label" style="margin-bottom:6px;">Background</label>
+          <input type="color" id="themeBg" class="color-swatch" value="#1C1B1A">
+        </div>
+        <div>
+          <label class="field-label" style="margin-bottom:6px;">Price tag</label>
+          <input type="color" id="themeAccent2" class="color-swatch" value="#5B8770">
+        </div>
+      </div>
+      <button class="primary-btn" id="resetThemeBtn" style="background:transparent; border:1px solid var(--border); color:var(--text-muted); margin-top:12px;">Reset colors</button>
+    </div>
+
+    <div style="border-top:1px solid var(--border); margin-top:20px; padding-top:16px;">
+      <label class="field-label">Sync across devices</label>
+      <p class="hint" style="margin-top:0;">Generate a code on one device, then enter that same code on your other devices to share the same catalog and wishlist.</p>
+
+      <div id="syncNoCode">
+        <button class="primary-btn" id="generateSyncBtn">Generate sync code</button>
+        <label class="field-label" style="margin-top:14px;">Have a code already?</label>
+        <input type="text" id="syncCodeInput" placeholder="e.g. AB12CD" style="text-transform:uppercase;">
+        <button class="primary-btn" id="connectSyncBtn" style="background:var(--accent-2);">Connect with code</button>
+      </div>
+
+      <div id="syncHasCode" hidden>
+        <p class="hint" style="margin-top:0;">This device is syncing with code:</p>
+        <div style="font-family:var(--font-mono); font-size:22px; letter-spacing:2px; color:var(--paper); text-align:center; padding:10px; background:var(--surface-2); border-radius:8px; margin-bottom:10px;" id="syncCodeDisplay"></div>
+        <button class="primary-btn" id="stopSyncBtn" style="background:transparent; border:1px solid var(--border); color:var(--text-muted);">Stop syncing</button>
+      </div>
+
+      <div id="syncStatus" class="status-msg"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editBackdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Edit record</h2>
+      <button class="close-btn" id="closeEdit">&times;</button>
+    </div>
+    <label class="field-label">Artist</label>
+    <input type="text" id="editArtist" placeholder="e.g. Miles Davis">
+    <label class="field-label">Album title</label>
+    <input type="text" id="editTitle" placeholder="e.g. Kind of Blue">
+    <label class="field-label">Cover image URL</label>
+    <input type="text" id="editCover" placeholder="Paste an image link">
+    <label class="field-label" id="editPriceLabel" hidden>Price (CAD)</label>
+    <input type="text" id="editPrice" placeholder="e.g. 24.99 CAD" hidden>
+    <button class="primary-btn" id="saveEditBtn">Save changes</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="shareBackdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Share your wishlist</h2>
+      <button class="close-btn" id="closeShare">&times;</button>
+    </div>
+    <p class="hint" style="margin-top:0;">Anyone with this link can view your wishlist, covers, titles, and prices, with no editing and no account needed. It won't include your catalog.</p>
+    <div id="shareLinkWrap" hidden>
+      <label class="field-label">Your link</label>
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="shareLinkInput" readonly style="margin-bottom:0;">
+        <button class="primary-btn" id="copyShareLinkBtn" style="width:auto; white-space:nowrap; padding:0 16px;">Copy</button>
+      </div>
+      <p class="hint">Your wishlist changes after sharing? Come back here and tap Update to refresh the link with your latest list.</p>
+    </div>
+    <button class="primary-btn" id="createShareLinkBtn">Create share link</button>
+    <div id="shareStatus"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="priceBackdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Edit price</h2>
+      <button class="close-btn" id="closePrice">&times;</button>
+    </div>
+    <label class="field-label">Price (CAD)</label>
+    <div class="price-edit">
+      <input type="text" id="priceInput" placeholder="e.g. 24.99 CAD">
+    </div>
+    <button class="primary-btn" id="savePriceBtn" style="margin-top:12px;">Save price</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var state = { tab: 'catalog', catalog: [], wishlist: [], token: '', mode: 'barcode', priceEditId: null, editId: null, viewMode: 'grid', crateIndex: { catalog: 0, wishlist: 0 }, searchQuery: '', usdToCad: null, theme: null, syncCode: '', shareCode: '' };
+
+  function uid(){ return 'r' + Date.now() + Math.random().toString(36).slice(2,8); }
+
+  function discogsHeaders(){
+    var h = {};
+    return h;
+  }
+
+  function authParam(){
+    return state.token ? ('&token=' + encodeURIComponent(state.token)) : '';
+  }
+
+  function proxied(url){
+    if(!url) return url;
+    if(hasArtifactStorage()) return url;
+    return '/.netlify/functions/image-proxy?url=' + encodeURIComponent(url);
+  }
+
+  function hasArtifactStorage(){
+    return typeof window.storage !== 'undefined' && window.storage && typeof window.storage.get === 'function';
+  }
+  async function safeStorageGet(key, fallback){
+    try{
+      if(hasArtifactStorage()){
+        var res = await window.storage.get(key, false);
+        return res ? JSON.parse(res.value) : fallback;
+      }
+      var raw = localStorage.getItem(key);
+      return raw !== null ? JSON.parse(raw) : fallback;
+    }catch(e){
+      return fallback;
+    }
+  }
+  async function safeStorageSet(key, value){
+    try{
+      if(hasArtifactStorage()){
+        await window.storage.set(key, JSON.stringify(value), false);
+      } else {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+    }catch(e){}
+  }
+
+  var defaultTheme = { accent: '#C4432B', bg: '#1C1B1A', accent2: '#5B8770' };
+
+  function shadeColor(hex, percent){
+    hex = (hex || '#000000').replace('#', '');
+    if(hex.length !== 6) return '#000000';
+    var num = parseInt(hex, 16);
+    var r = (num >> 16) + Math.round(2.55 * percent);
+    var g = ((num >> 8) & 0x00FF) + Math.round(2.55 * percent);
+    var b = (num & 0x0000FF) + Math.round(2.55 * percent);
+    r = Math.max(Math.min(255, r), 0);
+    g = Math.max(Math.min(255, g), 0);
+    b = Math.max(Math.min(255, b), 0);
+    return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1);
+  }
+
+  function applyTheme(theme){
+    var root = document.documentElement;
+    root.style.setProperty('--accent', theme.accent);
+    root.style.setProperty('--accent-dim', shadeColor(theme.accent, -20));
+    root.style.setProperty('--bg', theme.bg);
+    root.style.setProperty('--accent-2', theme.accent2);
+    document.getElementById('themeAccent').value = theme.accent;
+    document.getElementById('themeBg').value = theme.bg;
+    document.getElementById('themeAccent2').value = theme.accent2;
+  }
+
+  function hasSyncEndpoint(){
+    return !hasArtifactStorage();
+  }
+
+  async function pushSync(){
+    if(!state.syncCode || !hasSyncEndpoint()) return;
+    try{
+      await fetch('/.netlify/functions/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: state.syncCode, catalog: state.catalog, wishlist: state.wishlist })
+      });
+    }catch(e){}
+  }
+
+  async function pullSync(code){
+    var res = await fetch('/.netlify/functions/sync?code=' + encodeURIComponent(code));
+    if(!res.ok){
+      var text = '';
+      try{ text = await res.text(); }catch(e2){}
+      if(res.status === 404) throw new Error('That sync code was not found.');
+      throw new Error('Status ' + res.status + (text ? (': ' + text.slice(0, 200)) : ''));
+    }
+    return res.json();
+  }
+
+  function persistLists(){
+    safeStorageSet('catalog', state.catalog);
+    safeStorageSet('wishlist', state.wishlist);
+    pushSync();
+  }
+
+  function renderSyncUI(){
+    var hasCode = !!state.syncCode;
+    document.getElementById('syncNoCode').hidden = hasCode;
+    document.getElementById('syncHasCode').hidden = !hasCode;
+    document.getElementById('syncCodeDisplay').textContent = state.syncCode || '';
+  }
+
+  function setSyncStatus(msg, isError){
+    var el = document.getElementById('syncStatus');
+    el.textContent = msg || '';
+    el.className = 'status-msg' + (isError ? ' error' : '');
+  }
+
+  async function loadState(){
+    state.catalog = await safeStorageGet('catalog', []);
+    state.wishlist = await safeStorageGet('wishlist', []);
+    var tokenRes = await safeStorageGet('discogs_token', '');
+    state.token = tokenRes || '';
+    document.getElementById('tokenInput').value = state.token;
+    var savedTheme = await safeStorageGet('theme', null);
+    state.theme = Object.assign({}, defaultTheme, savedTheme || {});
+    applyTheme(state.theme);
+
+    var savedCode = await safeStorageGet('sync_code', '');
+    state.syncCode = savedCode || '';
+    var savedShareCode = await safeStorageGet('share_code', '');
+    state.shareCode = savedShareCode || '';
+    if(state.syncCode && hasSyncEndpoint()){
+      try{
+        var data = await pullSync(state.syncCode);
+        state.catalog = data.catalog || [];
+        state.wishlist = data.wishlist || [];
+        safeStorageSet('catalog', state.catalog);
+        safeStorageSet('wishlist', state.wishlist);
+      }catch(e){}
+    }
+    renderSyncUI();
+  }
+
+  function currentList(){
+    return state.tab === 'catalog' ? state.catalog : state.wishlist;
+  }
+  function currentKey(){
+    return state.tab === 'catalog' ? 'catalog' : 'wishlist';
+  }
+
+  function filteredList(){
+    var list = currentList();
+    if(!state.searchQuery) return list;
+    var q = state.searchQuery;
+    return list.filter(function(item){
+      var hay = ((item.artist || '') + ' ' + (item.title || '')).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+  }
+
+  function render(){
+    document.getElementById('shareBtn').hidden = state.tab !== 'wishlist';
+    var fullList = currentList();
+    var list = filteredList();
+    var count = document.getElementById('count');
+    count.textContent = state.searchQuery
+      ? (list.length + ' of ' + fullList.length + (fullList.length === 1 ? ' record' : ' records'))
+      : (fullList.length + (fullList.length === 1 ? ' record' : ' records'));
+
+    var grid = document.getElementById('grid');
+    var empty = document.getElementById('emptyState');
+    var crateWrap = document.getElementById('crateViewWrap');
+
+    if(fullList.length === 0){
+      grid.hidden = true;
+      crateWrap.hidden = true;
+      empty.hidden = false;
+      if(state.tab === 'catalog'){
+        empty.innerHTML = '<div class="headline">Your crate is empty</div><p>Add a record you already own by scanning its barcode or searching for it by name.</p>';
+      } else {
+        empty.innerHTML = '<div class="headline">Nothing on the list yet</div><p>Search for records you want and stack them up here, price included.</p>';
+      }
+      return;
+    }
+
+    if(list.length === 0){
+      grid.hidden = true;
+      crateWrap.hidden = true;
+      empty.hidden = false;
+      empty.innerHTML = '<div class="headline">No matches</div><p>Nothing matches your search. Try a different artist or title.</p>';
+      return;
+    }
+    empty.hidden = true;
+
+    if(state.viewMode === 'crate'){
+      grid.hidden = true;
+      crateWrap.hidden = false;
+      renderCrate(list);
+    } else {
+      crateWrap.hidden = true;
+      grid.hidden = false;
+      renderGrid(list);
+    }
+  }
+
+  function renderGrid(list){
+    var grid = document.getElementById('grid');
+    grid.innerHTML = '';
+    var tilts = [-3, 0, 2, -1.5, 3, -2.5, 1, 0.5];
+    list.slice().reverse().forEach(function(item, index){
+      var card = document.createElement('div');
+      card.className = 'card';
+
+      var removeBtn = document.createElement('button');
+      removeBtn.className = 'remove-btn';
+      removeBtn.innerHTML = '&times;';
+      removeBtn.title = 'Remove';
+      removeBtn.onclick = function(e){ e.stopPropagation(); removeItem(item.id); };
+
+      var editBtn = document.createElement('button');
+      editBtn.className = 'edit-btn';
+      editBtn.innerHTML = '&#9998;';
+      editBtn.title = 'Edit';
+      editBtn.onclick = function(e){ e.stopPropagation(); openEditModal(item.id); };
+
+      var sleeve = document.createElement('div');
+      sleeve.className = 'sleeve';
+      sleeve.style.setProperty('--tilt', tilts[index % tilts.length] + 'deg');
+      var img;
+      if(item.cover){
+        img = document.createElement('img');
+        img.className = 'cover';
+        img.style.opacity = '0';
+        img.onload = function(){ img.style.opacity = '1'; };
+        img.src = proxied(item.cover);
+        img.alt = item.artist + ' - ' + item.title;
+        var attempts = [];
+        if(item.cover) attempts.push(proxied(item.cover));
+        if(item.coverFallback) attempts.push(proxied(item.coverFallback));
+        if(item.cover) attempts.push(item.cover);
+        if(item.coverFallback) attempts.push(item.coverFallback);
+        attempts = attempts.filter(function(u, i){ return u && attempts.indexOf(u) === i; });
+        var attemptIndex = 0;
+        img.onerror = function(){
+          attemptIndex++;
+          if(attemptIndex < attempts.length){
+            img.src = attempts[attemptIndex];
+            return;
+          }
+          var fallback = document.createElement('div');
+          fallback.className = 'cover placeholder';
+          fallback.textContent = 'No cover found';
+          if(img.parentNode) img.parentNode.replaceChild(fallback, img);
+        };
+      } else {
+        img = document.createElement('div');
+        img.className = 'cover placeholder';
+        img.textContent = 'No cover found';
+      }
+      sleeve.appendChild(img);
+
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      var artist = document.createElement('div');
+      artist.className = 'artist';
+      artist.textContent = item.artist || 'Unknown artist';
+      var title = document.createElement('div');
+      title.className = 'title';
+      title.textContent = item.title || 'Unknown title';
+      meta.appendChild(artist);
+      meta.appendChild(title);
+
+      if(state.tab === 'wishlist'){
+        var priceTag = document.createElement('span');
+        priceTag.className = 'price-tag' + (item.price ? '' : ' empty');
+        priceTag.textContent = item.price ? ('CA$' + item.price) : 'Add price';
+        priceTag.onclick = function(e){
+          e.stopPropagation();
+          openPriceEditor(item.id, item.price || '');
+        };
+        var priceWrap = document.createElement('div');
+        priceWrap.appendChild(priceTag);
+        priceWrap.appendChild(makeBuyLink(item));
+        meta.appendChild(priceWrap);
+      }
+
+      card.appendChild(removeBtn);
+      card.appendChild(editBtn);
+      card.appendChild(sleeve);
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+
+  function openEditModal(id){
+    var item = currentList().find(function(i){ return i.id === id; });
+    if(!item) return;
+    state.editId = id;
+    document.getElementById('editArtist').value = item.artist || '';
+    document.getElementById('editTitle').value = item.title || '';
+    document.getElementById('editCover').value = item.cover || '';
+    var isWishlist = state.tab === 'wishlist';
+    document.getElementById('editPriceLabel').hidden = !isWishlist;
+    document.getElementById('editPrice').hidden = !isWishlist;
+    document.getElementById('editPrice').value = item.price || '';
+    document.getElementById('editBackdrop').hidden = false;
+  }
+  document.getElementById('closeEdit').onclick = function(){
+    document.getElementById('editBackdrop').hidden = true;
+  };
+  document.getElementById('saveEditBtn').onclick = function(){
+    var item = currentList().find(function(i){ return i.id === state.editId; });
+    if(item){
+      item.artist = document.getElementById('editArtist').value.trim();
+      item.title = document.getElementById('editTitle').value.trim();
+      item.cover = document.getElementById('editCover').value.trim();
+      if(state.tab === 'wishlist'){
+        item.price = document.getElementById('editPrice').value.trim();
+      }
+      persistLists();
+      render();
+    }
+    document.getElementById('editBackdrop').hidden = true;
+  };
+
+  function buildCrateCard(item, extraClass){
+    var card = document.createElement('div');
+    card.className = 'crate-card ' + extraClass;
+    var sleeve = document.createElement('div');
+    sleeve.className = 'sleeve';
+    var img;
+    if(item.cover){
+      img = document.createElement('img');
+      img.className = 'cover';
+      img.style.opacity = '0';
+      img.onload = function(){ img.style.opacity = '1'; };
+      img.src = proxied(item.cover);
+      img.alt = (item.artist || '') + ' - ' + (item.title || '');
+      var attempts2 = [];
+      if(item.cover) attempts2.push(proxied(item.cover));
+      if(item.coverFallback) attempts2.push(proxied(item.coverFallback));
+      if(item.cover) attempts2.push(item.cover);
+      if(item.coverFallback) attempts2.push(item.coverFallback);
+      attempts2 = attempts2.filter(function(u, i){ return u && attempts2.indexOf(u) === i; });
+      var attemptIndex2 = 0;
+      img.onerror = function(){
+        attemptIndex2++;
+        if(attemptIndex2 < attempts2.length){
+          img.src = attempts2[attemptIndex2];
+          return;
+        }
+        var fallback = document.createElement('div');
+        fallback.className = 'cover placeholder';
+        fallback.textContent = 'No cover found';
+        if(img.parentNode) img.parentNode.replaceChild(fallback, img);
+      };
+    } else {
+      img = document.createElement('div');
+      img.className = 'cover placeholder';
+      img.textContent = 'No cover found';
+    }
+    sleeve.appendChild(img);
+    var edgeBottom = document.createElement('div');
+    edgeBottom.className = 'edge-face edge-bottom';
+    sleeve.appendChild(edgeBottom);
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var artist = document.createElement('div');
+    artist.className = 'artist';
+    artist.textContent = item.artist || 'Unknown artist';
+    var title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = item.title || 'Unknown title';
+    meta.appendChild(artist);
+    meta.appendChild(title);
+    if(state.tab === 'wishlist'){
+      var priceTag = document.createElement('span');
+      priceTag.className = 'price-tag' + (item.price ? '' : ' empty');
+      priceTag.textContent = item.price ? ('CA$' + item.price) : 'Add price';
+      priceTag.onclick = function(e){ e.stopPropagation(); openPriceEditor(item.id, item.price || ''); };
+      var wrap = document.createElement('div');
+      wrap.appendChild(priceTag);
+      wrap.appendChild(makeBuyLink(item));
+      meta.appendChild(wrap);
+    }
+    card.appendChild(sleeve);
+    card.appendChild(meta);
+    return card;
+  }
+
+  function hideMeta(card){
+    var m = card.querySelector('.meta');
+    if(m){ m.style.transition = 'opacity .12s ease'; m.style.opacity = '0'; }
+  }
+  function showMeta(card){
+    var m = card.querySelector('.meta');
+    if(m){ m.style.opacity = '1'; }
+  }
+
+  function tossCard(card, direction, key, length){
+    hideMeta(card);
+    card.classList.remove('settle');
+    card.classList.add('toss');
+    var rot = direction === 'down' ? 120 : -120;
+    card.style.transform = 'rotateX(' + rot + 'deg) translateY(' + (direction === 'down' ? 30 : -10) + 'px)';
+    card.addEventListener('transitionend', function handler(){
+      card.removeEventListener('transitionend', handler);
+      if(length > 1){
+        state.crateIndex[key] = direction === 'down'
+          ? (state.crateIndex[key] + 1) % length
+          : (state.crateIndex[key] - 1 + length) % length;
+      }
+      render();
+    }, { once: true });
+  }
+
+  function attachDrag(card, key, length){
+    var dragging = false, startX = 0, startY = 0, moved = false;
+    card.addEventListener('pointerdown', function(e){
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      card.classList.remove('settle');
+      card.classList.add('dragging');
+      try{ card.setPointerCapture(e.pointerId); }catch(err){}
+    });
+    card.addEventListener('pointermove', function(e){
+      if(!dragging) return;
+      var dx = e.clientX - startX;
+      var dy = e.clientY - startY;
+      if(!moved && (Math.abs(dx) > 4 || Math.abs(dy) > 4)){
+        moved = true;
+        hideMeta(card);
+      }
+      var rot = Math.max(-100, Math.min(100, dy * 0.6));
+      var skew = Math.max(-6, Math.min(6, dx * 0.04));
+      card.style.transform = 'rotateX(' + rot + 'deg) rotateZ(' + skew + 'deg) translateY(' + (dy * 0.12) + 'px)';
+    });
+    function endDrag(e){
+      if(!dragging) return;
+      dragging = false;
+      var dy = e.clientY - startY;
+      card.classList.remove('dragging');
+      var THRESH = 90;
+      if(length > 1 && dy > THRESH){
+        tossCard(card, 'down', key, length);
+      } else if(length > 1 && dy < -THRESH){
+        tossCard(card, 'up', key, length);
+      } else {
+        card.classList.add('settle');
+        card.style.transform = '';
+        if(moved){
+          card.addEventListener('transitionend', function handler(){
+            card.removeEventListener('transitionend', handler);
+            showMeta(card);
+          }, { once: true });
+        }
+      }
+    }
+    card.addEventListener('pointerup', endDrag);
+    card.addEventListener('pointercancel', function(){
+      dragging = false;
+      card.classList.add('settle');
+      card.style.transform = '';
+      if(moved){ showMeta(card); }
+    });
+  }
+
+  function preloadImage(url){
+    if(!url) return;
+    var img = new Image();
+    img.src = proxied(url);
+  }
+
+  function preloadUpcoming(list, currentIdx){
+    if(!list.length) return;
+    var lookahead = Math.min(4, list.length - 1);
+    for(var i = 1; i <= lookahead; i++){
+      var item = list[(currentIdx + i) % list.length];
+      if(item){
+        preloadImage(item.cover);
+        preloadImage(item.coverFallback);
+      }
+    }
+  }
+
+  function renderCrate(list){
+    var key = currentKey();
+    var stage = document.getElementById('crateStage');
+    var progress = document.getElementById('crateProgress');
+    stage.innerHTML = '';
+
+    var idx = ((state.crateIndex[key] % list.length) + list.length) % list.length;
+    state.crateIndex[key] = idx;
+
+    if(list.length > 1){
+      var nextIdx = (idx + 1) % list.length;
+      var behindCard = buildCrateCard(list[nextIdx], 'behind');
+      stage.appendChild(behindCard);
+    }
+
+    var frontCard = buildCrateCard(list[idx], 'front settle');
+    stage.appendChild(frontCard);
+    attachDrag(frontCard, key, list.length);
+
+    if(!stage.dataset.wheelBound){
+      stage.dataset.wheelBound = '1';
+      var wheelCooldown = false;
+      stage.addEventListener('wheel', function(e){
+        e.preventDefault();
+        if(wheelCooldown) return;
+        var liveFront = stage.querySelector('.crate-card.front');
+        var liveList = filteredList();
+        var liveKey = currentKey();
+        if(!liveFront || liveList.length < 2) return;
+        if(e.deltaY > 15){
+          wheelCooldown = true;
+          tossCard(liveFront, 'down', liveKey, liveList.length);
+          setTimeout(function(){ wheelCooldown = false; }, 420);
+        } else if(e.deltaY < -15){
+          wheelCooldown = true;
+          tossCard(liveFront, 'up', liveKey, liveList.length);
+          setTimeout(function(){ wheelCooldown = false; }, 420);
+        }
+      }, { passive: false });
+    }
+
+    progress.textContent = (idx + 1) + ' / ' + list.length;
+    preloadUpcoming(list, idx);
+  }
+
+  function removeItem(id){
+    var key = currentKey();
+    state[key] = state[key].filter(function(i){ return i.id !== id; });
+    persistLists();
+    render();
+  }
+
+  function makeBuyLink(item){
+    var link = document.createElement('a');
+    link.className = 'buy-link';
+    link.textContent = 'Buy \u2197';
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    if(item.discogsId){
+      link.href = 'https://www.discogs.com/sell/release/' + item.discogsId;
+    } else {
+      var q = ((item.artist || '') + ' ' + (item.title || '')).trim();
+      link.href = 'https://www.discogs.com/search/?q=' + encodeURIComponent(q) + '&type=release';
+    }
+    link.onclick = function(e){ e.stopPropagation(); };
+    return link;
+  }
+
+  function openPriceEditor(id, currentVal){
+    state.priceEditId = id;
+    document.getElementById('priceInput').value = currentVal;
+    document.getElementById('priceBackdrop').hidden = false;
+  }
+
+  document.getElementById('closePrice').onclick = function(){
+    document.getElementById('priceBackdrop').hidden = true;
+  };
+  document.getElementById('savePriceBtn').onclick = function(){
+    var val = document.getElementById('priceInput').value.trim();
+    var item = state.wishlist.find(function(i){ return i.id === state.priceEditId; });
+    if(item){
+      item.price = val;
+      persistLists();
+      render();
+    }
+    document.getElementById('priceBackdrop').hidden = true;
+  };
+
+  document.getElementById('filterInput').addEventListener('input', function(){
+    state.searchQuery = this.value.trim().toLowerCase();
+    document.getElementById('clearFilter').hidden = !this.value;
+    render();
+  });
+  document.getElementById('clearFilter').onclick = function(){
+    document.getElementById('filterInput').value = '';
+    document.getElementById('clearFilter').hidden = true;
+    state.searchQuery = '';
+    render();
+  };
+
+  document.querySelectorAll('.view-btn').forEach(function(btn){
+    btn.onclick = function(){
+      document.querySelectorAll('.view-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.viewMode = btn.dataset.view;
+      render();
+    };
+  });
+
+  function makeCoverSVG(artist, title, bg, fg){
+    var label = (artist ? artist + ' — ' : '') + title;
+    var words = label.split(' ');
+    var lines = [];
+    var current = '';
+    words.forEach(function(w){
+      var test = current ? current + ' ' + w : w;
+      if(test.length > 16){
+        lines.push(current);
+        current = w;
+      } else {
+        current = test;
+      }
+    });
+    if(current) lines.push(current);
+    lines = lines.slice(0, 4);
+    var startY = 150 - ((lines.length - 1) * 15);
+    var textEls = lines.map(function(line, i){
+      return '<text x="150" y="' + (startY + i * 30) + '" font-family="Georgia, serif" font-size="20" fill="' + fg + '" text-anchor="middle">' + line.replace(/&/g,'and').replace(/</g,'').replace(/>/g,'') + '</text>';
+    }).join('');
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300">' +
+      '<rect width="300" height="300" fill="' + bg + '"/>' +
+      '<circle cx="150" cy="150" r="70" fill="none" stroke="' + fg + '" stroke-opacity="0.25" stroke-width="2"/>' +
+      '<circle cx="150" cy="150" r="46" fill="none" stroke="' + fg + '" stroke-opacity="0.25" stroke-width="2"/>' +
+      textEls +
+      '</svg>';
+    return 'data:image/svg+xml,' + encodeURIComponent(svg);
+  }
+
+  function sampleColors(){
+    return ['#C4432B','#5B8770','#3A6EA5','#B08D57','#8E3220','#6E5B9E'];
+  }
+
+  function loadSamples(){
+    var colors = sampleColors();
+    var catalogSeed = [
+      { artist: 'Miles Davis', title: 'Kind of Blue' },
+      { artist: 'Fleetwood Mac', title: 'Rumours' },
+      { artist: 'Herbie Hancock', title: 'Head Hunters' },
+      { artist: 'Radiohead', title: 'In Rainbows' },
+      { artist: 'Nina Simone', title: 'Wild Is the Wind' }
+    ];
+    var wishlistSeed = [
+      { artist: 'Alice Coltrane', title: 'Journey in Satchidananda', price: '42.00' },
+      { artist: 'Talking Heads', title: 'Remain in Light', price: '28.50' },
+      { artist: 'Bill Evans', title: 'Waltz for Debby', price: '65.00' },
+      { artist: 'Beach House', title: 'Bloom', price: '22.00' }
+    ];
+    catalogSeed.forEach(function(s, i){
+      var bg = colors[i % colors.length];
+      state.catalog.push({ id: uid(), artist: s.artist, title: s.title, cover: makeCoverSVG(s.artist, s.title, bg, '#EDE6D6'), discogsId: null, barcode: '' });
+    });
+    wishlistSeed.forEach(function(s, i){
+      var bg = colors[(i + 2) % colors.length];
+      state.wishlist.push({ id: uid(), artist: s.artist, title: s.title, price: s.price, cover: makeCoverSVG(s.artist, s.title, bg, '#EDE6D6'), discogsId: null, barcode: '' });
+    });
+    persistLists();
+    render();
+  }
+
+  document.getElementById('loadSamplesBtn').onclick = function(){
+    loadSamples();
+    document.getElementById('settingsBackdrop').hidden = true;
+  };
+  document.getElementById('clearAllBtn').onclick = function(){
+    if(confirm('Clear every record from both the catalog and wishlist on this device?')){
+      state.catalog = [];
+      state.wishlist = [];
+      persistLists();
+      render();
+      document.getElementById('settingsBackdrop').hidden = true;
+    }
+  };
+
+  document.querySelectorAll('.tab').forEach(function(btn){
+    btn.onclick = function(){
+      document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.tab = btn.dataset.tab;
+      state.searchQuery = '';
+      document.getElementById('filterInput').value = '';
+      document.getElementById('clearFilter').hidden = true;
+      render();
+    };
+  });
+
+  document.getElementById('settingsBtn').onclick = function(){
+    document.getElementById('settingsBackdrop').hidden = false;
+  };
+  document.getElementById('closeSettings').onclick = function(){
+    document.getElementById('settingsBackdrop').hidden = true;
+  };
+  document.getElementById('saveTokenBtn').onclick = function(){
+    state.token = document.getElementById('tokenInput').value.trim();
+    safeStorageSet('discogs_token', state.token);
+    document.getElementById('settingsBackdrop').hidden = true;
+  };
+
+  ['themeAccent', 'themeBg', 'themeAccent2'].forEach(function(id){
+    document.getElementById(id).addEventListener('input', function(){
+      state.theme.accent = document.getElementById('themeAccent').value;
+      state.theme.bg = document.getElementById('themeBg').value;
+      state.theme.accent2 = document.getElementById('themeAccent2').value;
+      applyTheme(state.theme);
+    });
+    document.getElementById(id).addEventListener('change', function(){
+      safeStorageSet('theme', state.theme);
+    });
+  });
+  document.getElementById('resetThemeBtn').onclick = function(){
+    state.theme = Object.assign({}, defaultTheme);
+    applyTheme(state.theme);
+    safeStorageSet('theme', state.theme);
+  };
+
+  document.getElementById('generateSyncBtn').onclick = async function(){
+    setSyncStatus('Creating code...');
+    try{
+      var res = await fetch('/.netlify/functions/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ catalog: state.catalog, wishlist: state.wishlist })
+      });
+      if(!res.ok){
+        var text = '';
+        try{ text = await res.text(); }catch(e2){}
+        throw new Error('Status ' + res.status + (text ? (': ' + text.slice(0, 200)) : ''));
+      }
+      var data = await res.json();
+      state.syncCode = data.code;
+      await safeStorageSet('sync_code', state.syncCode);
+      renderSyncUI();
+      setSyncStatus('Synced! Enter this code on your other devices.');
+    }catch(e){
+      setSyncStatus('Sync error: ' + (e.message || 'unknown') + '. Check that the whole zip (including the netlify folder) was deployed.', true);
+    }
+  };
+
+  document.getElementById('connectSyncBtn').onclick = async function(){
+    var code = document.getElementById('syncCodeInput').value.trim().toUpperCase();
+    if(!code){ setSyncStatus('Enter a code first.', true); return; }
+    setSyncStatus('Connecting...');
+    try{
+      var data = await pullSync(code);
+      state.catalog = data.catalog || [];
+      state.wishlist = data.wishlist || [];
+      state.syncCode = code;
+      await safeStorageSet('catalog', state.catalog);
+      await safeStorageSet('wishlist', state.wishlist);
+      await safeStorageSet('sync_code', state.syncCode);
+      render();
+      renderSyncUI();
+      setSyncStatus('Connected! This device now shares that library.');
+    }catch(e){
+      setSyncStatus(e.message || 'Could not connect. Check the code and try again.', true);
+    }
+  };
+
+  document.getElementById('stopSyncBtn').onclick = function(){
+    state.syncCode = '';
+    safeStorageSet('sync_code', '');
+    renderSyncUI();
+    setSyncStatus('Sync turned off for this device. Your data stays as-is.');
+  };
+
+  var addBackdrop = document.getElementById('addBackdrop');
+  var modalTitle = document.getElementById('modalTitle');
+  var modalStatus = document.getElementById('modalStatus');
+  var modalResults = document.getElementById('modalResults');
+
+  document.getElementById('shareBtn').onclick = function(){
+    document.getElementById('shareStatus').innerHTML = '';
+    document.getElementById('shareLinkWrap').hidden = !state.shareCode;
+    document.getElementById('createShareLinkBtn').textContent = state.shareCode ? 'Update shared link' : 'Create share link';
+    if(state.shareCode){
+      document.getElementById('shareLinkInput').value = window.location.origin + window.location.pathname + '?share=' + state.shareCode;
+    }
+    document.getElementById('shareBackdrop').hidden = false;
+  };
+  document.getElementById('closeShare').onclick = function(){
+    document.getElementById('shareBackdrop').hidden = true;
+  };
+  document.getElementById('createShareLinkBtn').onclick = async function(){
+    var statusEl = document.getElementById('shareStatus');
+    statusEl.innerHTML = '<div class="status-msg">Publishing...</div>';
+    try{
+      var res = await fetch('/.netlify/functions/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: state.shareCode || undefined, wishlist: state.wishlist })
+      });
+      if(!res.ok){
+        var text = '';
+        try{ text = await res.text(); }catch(e2){}
+        throw new Error('Status ' + res.status + (text ? (': ' + text.slice(0, 200)) : ''));
+      }
+      var data = await res.json();
+      state.shareCode = data.code;
+      await safeStorageSet('share_code', state.shareCode);
+      document.getElementById('shareLinkWrap').hidden = false;
+      document.getElementById('shareLinkInput').value = window.location.origin + window.location.pathname + '?share=' + state.shareCode;
+      document.getElementById('createShareLinkBtn').textContent = 'Update shared link';
+      statusEl.innerHTML = '<div class="status-msg">Link ready.</div>';
+    }catch(e){
+      statusEl.innerHTML = '<div class="status-msg error">Could not publish: ' + (e.message || 'unknown error') + '</div>';
+    }
+  };
+  document.getElementById('copyShareLinkBtn').onclick = function(){
+    var input = document.getElementById('shareLinkInput');
+    input.select();
+    input.setSelectionRange(0, 99999);
+    try{
+      navigator.clipboard.writeText(input.value);
+      document.getElementById('shareStatus').innerHTML = '<div class="status-msg">Copied.</div>';
+    }catch(e){
+      document.execCommand('copy');
+    }
+  };
+
+  document.getElementById('addBtn').onclick = function(){
+    modalTitle.textContent = state.tab === 'catalog' ? 'Add to catalog' : 'Add to wishlist';
+    document.getElementById('barcodeInput').value = '';
+    document.getElementById('searchInput').value = '';
+    modalStatus.innerHTML = '';
+    modalResults.innerHTML = '';
+    setMode('barcode');
+    addBackdrop.hidden = false;
+  };
+  document.getElementById('closeAdd').onclick = function(){ addBackdrop.hidden = true; };
+
+  function setMode(mode){
+    state.mode = mode;
+    document.querySelectorAll('.mode-btn').forEach(function(b){
+      b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    document.getElementById('barcodeMode').hidden = mode !== 'barcode';
+    document.getElementById('searchMode').hidden = mode !== 'search';
+    document.getElementById('manualMode').hidden = mode !== 'manual';
+    var isWishlist = state.tab === 'wishlist';
+    document.getElementById('manualPriceLabel').hidden = !isWishlist;
+    document.getElementById('manualPrice').hidden = !isWishlist;
+    document.getElementById('manualArtist').value = '';
+    document.getElementById('manualTitle').value = '';
+    document.getElementById('manualCover').value = '';
+    document.getElementById('manualPrice').value = '';
+    modalStatus.innerHTML = '';
+    modalResults.innerHTML = '';
+    if((mode === 'barcode' || mode === 'search') && !state.token){
+      setStatus('Add your free Discogs token in Settings (gear icon) to look up records — Discogs now requires it for every search.', true);
+    }
+  }
+  document.querySelectorAll('.mode-btn').forEach(function(btn){
+    btn.onclick = function(){ setMode(btn.dataset.mode); };
+  });
+
+  function setStatus(msg, isError){
+    modalStatus.innerHTML = msg ? ('<div class="status-msg' + (isError ? ' error' : '') + '">' + msg + '</div>') : '';
+  }
+
+  function parseArtistTitle(fullTitle){
+    var parts = fullTitle.split(' - ');
+    if(parts.length >= 2){
+      return { artist: parts[0].trim(), title: parts.slice(1).join(' - ').trim() };
+    }
+    return { artist: '', title: fullTitle.trim() };
+  }
+
+  function normalizeArtistForSearch(artist){
+    var m = artist.match(/^(.*),\s*(The|A|An)$/i);
+    if(m){ return m[2] + ' ' + m[1]; }
+    return artist;
+  }
+
+  function cleanForSearch(str){
+    return (str || '').replace(/\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  async function discogsFetch(url){
+    if(!state.token){
+      throw new Error('Discogs now requires a free personal token for every lookup. Add yours in Settings (gear icon) — get one at discogs.com under Settings → Developers.');
+    }
+    var res = await fetch(url);
+    if(!res.ok){
+      if(res.status === 401){
+        throw new Error('Discogs rejected your token (401). Double-check you pasted it correctly in Settings.');
+      }
+      throw new Error(res.status === 429 ? 'Rate limited by Discogs. Wait a moment and try again.' : 'Discogs lookup failed (' + res.status + ').');
+    }
+    return res.json();
+  }
+
+  async function getUsdToCadRate(){
+    if(state.usdToCad) return state.usdToCad;
+    try{
+      var res = await fetch('https://api.frankfurter.app/latest?from=USD&to=CAD');
+      if(res.ok){
+        var data = await res.json();
+        if(data.rates && data.rates.CAD){
+          state.usdToCad = data.rates.CAD;
+          return state.usdToCad;
+        }
+      }
+    }catch(e){}
+    state.usdToCad = 1.35;
+    return state.usdToCad;
+  }
+
+  async function fetchPrice(releaseId){
+    try{
+      var url = 'https://api.discogs.com/releases/' + releaseId + '?curr_abbr=USD' + authParam();
+      var data = await discogsFetch(url);
+      if(data.lowest_price){
+        var rate = await getUsdToCadRate();
+        return (Number(data.lowest_price) * rate).toFixed(2);
+      }
+      return '';
+    }catch(e){
+      return '';
+    }
+  }
+
+  function addItemToList(entry){
+    var key = currentKey();
+    entry.id = uid();
+    state[key].push(entry);
+    persistLists();
+    render();
+    addBackdrop.hidden = true;
+  }
+
+  function normalizeForCompare(s){
+    return (s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function wordOverlap(a, b){
+    var aw = a.split(' ').filter(Boolean);
+    var bw = b.split(' ').filter(Boolean);
+    if(!aw.length) return 0;
+    var matches = aw.filter(function(w){ return bw.indexOf(w) !== -1; }).length;
+    return matches / aw.length;
+  }
+
+  function isGoodItunesMatch(candidate, artist, title){
+    var normArtist = normalizeForCompare(artist);
+    var normTitle = normalizeForCompare(title);
+    var resArtist = normalizeForCompare(candidate.artistName);
+    var resTitle = normalizeForCompare(candidate.collectionName);
+    if(!normTitle || !resTitle) return false;
+    var titleSim = Math.max(
+      resTitle.indexOf(normTitle) !== -1 || normTitle.indexOf(resTitle) !== -1 ? 1 : 0,
+      wordOverlap(normTitle, resTitle)
+    );
+    var artistSim = (normArtist && resArtist) ? Math.max(
+      resArtist.indexOf(normArtist) !== -1 || normArtist.indexOf(resArtist) !== -1 ? 1 : 0,
+      wordOverlap(normArtist, resArtist)
+    ) : 0;
+    if(artistSim >= 0.95) return titleSim >= 0.4;
+    if(titleSim >= 0.85) return artistSim >= 0.3 || !normArtist;
+    return titleSim >= 0.55 && artistSim >= 0.4;
+  }
+
+  async function fetchItunesArtwork(artist, title){
+    var queries = [];
+    var combined = (artist + ' ' + title).trim();
+    if(combined) queries.push(combined);
+    if(title && title !== combined) queries.push(title);
+    var countries = ['CA', 'US'];
+    var bestGuess = '';
+    for(var q = 0; q < queries.length; q++){
+      for(var i = 0; i < countries.length; i++){
+        try{
+          var url = 'https://itunes.apple.com/search?term=' + encodeURIComponent(queries[q]) + '&entity=album&limit=5&country=' + countries[i];
+          var res = await fetch(url);
+          if(!res.ok) continue;
+          var data = await res.json();
+          if(data.results && data.results.length){
+            if(!bestGuess && data.results[0].artworkUrl100){
+              bestGuess = data.results[0].artworkUrl100.replace('100x100bb', '600x600bb');
+            }
+            for(var r = 0; r < data.results.length; r++){
+              if(isGoodItunesMatch(data.results[r], artist, title) && data.results[r].artworkUrl100){
+                return { url: data.results[r].artworkUrl100.replace('100x100bb', '600x600bb'), confident: true };
+              }
+            }
+          }
+        }catch(e){}
+      }
+    }
+    return { url: bestGuess, confident: false };
+  }
+
+  async function handlePick(result){
+    setStatus('Adding...');
+    var parsed = parseArtistTitle(result.title || '');
+    var searchArtist = normalizeArtistForSearch(cleanForSearch(parsed.artist));
+    var searchTitle = cleanForSearch(parsed.title);
+    var discogsCover = result.cover_image || result.thumb || '';
+    var itunes = await fetchItunesArtwork(searchArtist, searchTitle);
+    var confidentItunes = itunes.confident ? itunes.url : '';
+
+    var primary, fallback;
+    if(discogsCover){
+      primary = discogsCover;
+      fallback = confidentItunes;
+    } else {
+      primary = confidentItunes;
+      fallback = '';
+    }
+
+    var entry = {
+      artist: parsed.artist,
+      title: parsed.title,
+      cover: primary,
+      coverFallback: (fallback && fallback !== primary) ? fallback : '',
+      discogsId: result.id,
+      barcode: result.barcode || ''
+    };
+    if(state.tab === 'wishlist'){
+      entry.price = await fetchPrice(result.id);
+    }
+    addItemToList(entry);
+  }
+
+  function renderResults(results){
+    modalResults.innerHTML = '';
+    if(results.length === 0){
+      setStatus('No matches found. Try a different search.', true);
+      return;
+    }
+    setStatus('');
+    results.forEach(function(r){
+      var row = document.createElement('div');
+      row.className = 'result-row';
+      var parsed = parseArtistTitle(r.title || '');
+      row.innerHTML =
+        '<img src="' + proxied(r.thumb || r.cover_image || '') + '" onerror="this.outerHTML=\'<div class=&quot;result-thumb-placeholder&quot;></div>\'">' +
+        '<div class="rmeta">' +
+          '<div class="rartist">' + escapeHtml(parsed.artist || 'Unknown artist') + '</div>' +
+          '<div class="rtitle">' + escapeHtml(parsed.title || 'Unknown title') + (r.year ? ' (' + r.year + ')' : '') + '</div>' +
+        '</div>';
+      row.onclick = function(){ handlePick(r); };
+      modalResults.appendChild(row);
+    });
+  }
+
+  function escapeHtml(str){
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  document.getElementById('barcodeSubmit').onclick = async function(){
+    var barcode = document.getElementById('barcodeInput').value.trim();
+    if(!barcode){ setStatus('Enter a barcode first.', true); return; }
+    setStatus('Looking up...');
+    modalResults.innerHTML = '';
+    try{
+      var url = 'https://api.discogs.com/database/search?barcode=' + encodeURIComponent(barcode) + '&type=release' + authParam();
+      var data = await discogsFetch(url);
+      var results = data.results || [];
+      if(results.length === 1){
+        await handlePick(results[0]);
+      } else if(results.length > 1){
+        setStatus('Multiple pressings found, pick one:');
+        renderResults(results.slice(0, 8));
+      } else {
+        setStatus('No release found for that barcode. Try searching by name instead.', true);
+      }
+    }catch(e){
+      setStatus(e.message, true);
+    }
+  };
+
+  document.getElementById('searchSubmit').onclick = async function(){
+    var q = document.getElementById('searchInput').value.trim();
+    if(!q){ setStatus('Enter an artist or album first.', true); return; }
+    setStatus('Searching...');
+    modalResults.innerHTML = '';
+    try{
+      var url = 'https://api.discogs.com/database/search?q=' + encodeURIComponent(q) + '&type=release' + authParam();
+      var data = await discogsFetch(url);
+      var results = data.results || [];
+      setStatus(results.length ? 'Pick a match:' : '');
+      renderResults(results.slice(0, 8));
+    }catch(e){
+      setStatus(e.message, true);
+    }
+  };
+
+  document.getElementById('manualSubmit').onclick = function(){
+    var artist = document.getElementById('manualArtist').value.trim();
+    var title = document.getElementById('manualTitle').value.trim();
+    var cover = document.getElementById('manualCover').value.trim();
+    var price = document.getElementById('manualPrice').value.trim();
+    if(!artist && !title){
+      setStatus('Enter at least an artist or a title.', true);
+      return;
+    }
+    var entry = { artist: artist, title: title, cover: cover, discogsId: null, barcode: '' };
+    if(state.tab === 'wishlist'){
+      entry.price = price;
+    }
+    addItemToList(entry);
+  };
+
+  ['barcodeInput','searchInput'].forEach(function(id){
+    document.getElementById(id).addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){
+        e.preventDefault();
+        var btnId = id === 'barcodeInput' ? 'barcodeSubmit' : 'searchSubmit';
+        document.getElementById(btnId).click();
+      }
+    });
+  });
+
+  document.querySelectorAll('.modal-backdrop').forEach(function(bd){
+    bd.addEventListener('click', function(e){
+      if(e.target === bd){ bd.hidden = true; }
+    });
+  });
+
+  function escapeHtmlText(str){
+    var div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
+  function buildSharedCard(item){
+    var card = document.createElement('div');
+    card.className = 'card';
+    var sleeve = document.createElement('div');
+    sleeve.className = 'sleeve';
+    var img;
+    if(item.cover){
+      img = document.createElement('img');
+      img.className = 'cover';
+      img.style.opacity = '0';
+      img.onload = function(){ img.style.opacity = '1'; };
+      var attempts = [proxied(item.cover)];
+      if(item.coverFallback) attempts.push(proxied(item.coverFallback));
+      attempts.push(item.cover);
+      if(item.coverFallback) attempts.push(item.coverFallback);
+      var idx = 0;
+      img.src = attempts[0];
+      img.onerror = function(){
+        idx++;
+        if(idx < attempts.length){ img.src = attempts[idx]; return; }
+        var ph = document.createElement('div');
+        ph.className = 'cover placeholder';
+        ph.textContent = 'No cover found';
+        if(img.parentNode) img.parentNode.replaceChild(ph, img);
+      };
+      img.alt = item.artist + ' - ' + item.title;
+    } else {
+      img = document.createElement('div');
+      img.className = 'cover placeholder';
+      img.textContent = 'No cover found';
+    }
+    sleeve.appendChild(img);
+    var meta = document.createElement('div');
+    meta.className = 'meta';
+    var artist = document.createElement('div');
+    artist.className = 'artist';
+    artist.textContent = item.artist || 'Unknown artist';
+    var title = document.createElement('div');
+    title.className = 'title';
+    title.textContent = item.title || 'Unknown title';
+    meta.appendChild(artist);
+    meta.appendChild(title);
+    var priceTag = document.createElement('span');
+    priceTag.className = 'price-tag' + (item.price ? '' : ' empty');
+    priceTag.textContent = item.price ? ('CA$' + item.price) : 'No price listed';
+    var wrap = document.createElement('div');
+    wrap.appendChild(priceTag);
+    wrap.appendChild(makeBuyLink(item));
+    meta.appendChild(wrap);
+    card.appendChild(sleeve);
+    card.appendChild(meta);
+    return card;
+  }
+
+  async function renderSharedView(code){
+    document.getElementById('sharedViewWrap').hidden = false;
+    document.getElementById('app').hidden = true;
+    var headline = document.getElementById('sharedHeadline');
+    var grid = document.getElementById('sharedGrid');
+    var empty = document.getElementById('sharedEmpty');
+    headline.textContent = 'Loading shared wishlist...';
+    try{
+      var res = await fetch('/.netlify/functions/share?code=' + encodeURIComponent(code));
+      if(!res.ok) throw new Error(res.status === 404 ? 'This share link is no longer available.' : 'Could not load this wishlist.');
+      var data = await res.json();
+      var list = data.wishlist || [];
+      if(list.length === 0){
+        headline.textContent = '';
+        empty.hidden = false;
+        empty.innerHTML = '<div class="headline">Nothing here yet</div><p>This wishlist is currently empty.</p>';
+        return;
+      }
+      headline.textContent = list.length + (list.length === 1 ? ' wishlisted record' : ' wishlisted records');
+      list.forEach(function(item){
+        grid.appendChild(buildSharedCard(item));
+      });
+    }catch(e){
+      headline.textContent = '';
+      empty.hidden = false;
+      empty.innerHTML = '<div class="headline">Can\'t load this wishlist</div><p>' + escapeHtmlText(e.message) + '</p>';
+    }
+  }
+
+  var shareParam = new URLSearchParams(window.location.search).get('share');
+  if(shareParam){
+    renderSharedView(shareParam);
+  } else {
+    loadState().then(render);
+  }
+})();
+</script>
+
+</body>
+</html>
